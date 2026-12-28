@@ -11,6 +11,16 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
+  <!-- ===========Web App Icons============ -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- ***Web App Icon and Name*** -->
+  <meta name="apple-mobile-web-app-title" content="Class Scheduler">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="https://github.com/deskbhuddy-com/eagis_vpn/blob/5b2ea92ac26b8f940d7d0d80fd9b322784d6850a/icon-192.png">
+  <!-- ==================================== -->
+
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -5479,6 +5489,18 @@ function doPost(e) {
         }
       });
     })();
+
+    //=======================
+    // Web App Manifest and Service Worker 
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker
+        .register("./sw.js")
+        .then(() => console.log("Service Worker registered"))
+        .catch((err) => console.error("Service Worker error:", err));
+    });
+  }
+    //=======================
   </script>
 </body>
 </html>
