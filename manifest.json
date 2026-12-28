@@ -1,25 +1,37 @@
 {
-  "name": "Aegis VPN - Zero log Shield",
-  "short_name": "Student Portal",
-  "description": "Shield your traffic behind RAM-only global nodes, ChaCha20-Poly1305 encryption, instant IP masking, and SHA-256 hashed identity logs synced directly to your cloud console.",
+  "name": "AegisVPN — Zero-Log Shield",
+  "short_name": "AegisVPN",
+  "description": "Shield your traffic behind RAM-only global nodes, ChaCha20-Poly1305 encryption, instant IP masking, and SHA-256 hashed identity logs.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f3f6fb",
-  "theme_color": "#12345a",
+  "background_color": "#050914",
+  "theme_color": "#06B6D4",
   "icons": [
     {
-      "src": "https://github.com/deskbhuddy-com/eagis_vpn/blob/5b2ea92ac26b8f940d7d0d80fd9b322784d6850a/icon-192.png",
+      "src": "./icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
-      "src": "https://github.com/deskbhuddy-com/eagis_vpn/blob/5b2ea92ac26b8f940d7d0d80fd9b322784d6850a/icon-512.png",
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
