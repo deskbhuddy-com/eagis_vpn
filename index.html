@@ -11,15 +11,15 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
 
-  <!-- ===========Web App Icons============ -->
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <!-- ***Web App Icon and Name*** -->
-  <meta name="apple-mobile-web-app-title" content="Class Scheduler">
-  <link rel="manifest" href="./manifest.json">
-  <link rel="apple-touch-icon" href="https://github.com/deskbhuddy-com/eagis_vpn/blob/5b2ea92ac26b8f940d7d0d80fd9b322784d6850a/icon-192.png">
-  <!-- ==================================== -->
+  <!-- =========== Web App Manifest & Mobile Icons ============ -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AegisVPN" />
+  <meta name="theme-color" content="#050914" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- ======================================================== -->
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -270,6 +270,21 @@
             <rect x="3" y="14" width="7" height="7" rx="1.5" />
           </svg>
           <span>Admin &amp; Dev</span>
+        </button>
+
+        <!-- Install Mobile App (PWA) Button -->
+        <button
+          type="button"
+          id="nav-install-pwa-btn"
+          class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 text-xs font-semibold transition"
+          title="Install AegisVPN on your device"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span class="hidden sm:inline">Install App</span>
         </button>
 
         <button type="button" id="nav-login-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 text-xs font-bold shadow-lg shadow-cyan-500/20 transition">
@@ -2520,6 +2535,28 @@ function doPost(e) {
         <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-xs font-bold text-white transition">Confirm</button>
       </div>
     </div>
+  </div>
+
+  <!-- ==================== PWA iOS INSTALL GUIDE MODAL ==================== -->
+  <div id="pwa-ios-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 border border-cyan-400/40 space-y-4 text-center relative">
+      <button type="button" id="close-pwa-ios-btn" class="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close">✕</button>
+      <div class="w-14 h-14 rounded-2xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center text-2xl mx-auto">📲</div>
+      <h3 class="font-display text-xl font-bold text-white">Install AegisVPN on iPhone</h3>
+      <ol class="text-left text-xs text-slate-300 space-y-2.5 bg-slate-900/80 border border-slate-800 rounded-2xl p-4 list-decimal list-inside leading-relaxed">
+        <li>Tap the <strong class="text-cyan-300">Share</strong> button at the bottom of Safari.</li>
+        <li>Scroll down and tap <strong class="text-emerald-300">Add to Home Screen</strong>.</li>
+        <li>Tap <strong class="text-white">Add</strong> in the top-right corner to launch full-screen!</li>
+      </ol>
+      <button type="button" id="pwa-ios-done-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 font-bold text-xs transition">
+        Got It
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== OFFLINE STATUS BANNER ==================== -->
+  <div id="offline-status-banner" class="hidden fixed bottom-4 left-4 z-50 px-4 py-2.5 rounded-2xl bg-amber-500/20 border border-amber-400/50 backdrop-blur-md text-amber-200 font-mono text-xs shadow-xl">
+    ⚠ Offline Mode — Viewing cached data
   </div>
 
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
@@ -5490,17 +5527,89 @@ function doPost(e) {
       });
     })();
 
-    //=======================
-    // Web App Manifest and Service Worker 
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker
-        .register("./sw.js")
-        .then(() => console.log("Service Worker registered"))
-        .catch((err) => console.error("Service Worker error:", err));
-    });
-  }
-    //=======================
+    // =========================================================
+    // PWA: SERVICE WORKER, INSTALL PROMPT & OFFLINE DETECTION
+    // =========================================================
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker
+          .register('./sw.js')
+          .then(() => console.log('AegisVPN Service Worker registered'))
+          .catch((err) => console.error('Service Worker error:', err));
+      });
+    }
+
+    (function initPwaInstall() {
+      let deferredPrompt = null;
+      const installBtn = document.getElementById('nav-install-pwa-btn');
+      const iosModal = document.getElementById('pwa-ios-modal');
+      const offlineBanner = document.getElementById('offline-status-banner');
+
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+
+      // Show Install button on iOS Safari if not already installed
+      if (installBtn && isIos && !isStandalone) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
+
+      // Android / Chrome / Edge install prompt
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.remove('hidden');
+          installBtn.classList.add('inline-flex');
+        }
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+              installBtn.classList.add('hidden');
+              installBtn.classList.remove('inline-flex');
+            }
+            deferredPrompt = null;
+          } else if (isIos && iosModal) {
+            iosModal.classList.remove('hidden');
+            iosModal.classList.add('flex');
+          }
+        });
+      }
+
+      // Close iOS Modal
+      const closeIos = () => {
+        if (!iosModal) return;
+        iosModal.classList.add('hidden');
+        iosModal.classList.remove('flex');
+      };
+      document.getElementById('close-pwa-ios-btn')?.addEventListener('click', closeIos);
+      document.getElementById('pwa-ios-done-btn')?.addEventListener('click', closeIos);
+
+      // Hide button once app is installed
+      window.addEventListener('appinstalled', () => {
+        if (installBtn) {
+          installBtn.classList.add('hidden');
+          installBtn.classList.remove('inline-flex');
+        }
+        deferredPrompt = null;
+      });
+
+      // Live Offline / Online indicator
+      function updateOnlineStatus() {
+        if (!offlineBanner) return;
+        offlineBanner.classList.toggle('hidden', navigator.onLine);
+      }
+      window.addEventListener('online', updateOnlineStatus);
+      window.addEventListener('offline', updateOnlineStatus);
+      updateOnlineStatus();
+    })();
   </script>
 </body>
 </html>
